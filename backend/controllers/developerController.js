@@ -315,8 +315,22 @@ exports.verifyNewDeveloper = async (req, res) => {
                 totalProjects
             };
 
-            const newDeveloper = new Developer(profileData);
-            const savedDeveloper = await newDeveloper.save();
+            // Find existing developer or create new one (Resume path)
+            let savedDeveloper = await Developer.findOne({ email: profileData.email });
+            
+            if (savedDeveloper) {
+                // Update existing developer
+                Object.assign(savedDeveloper, profileData);
+                await savedDeveloper.save();
+                
+                // Clean up old projects if any (though resumes currently have 0 projects per the logic above, 
+                // this ensures consistency if that change in the future)
+                const Project = require('../models/Project');
+                await Project.deleteMany({ developer: savedDeveloper._id });
+            } else {
+                const newDeveloper = new Developer(profileData);
+                savedDeveloper = await newDeveloper.save();
+            }
 
             return res.status(200).json({ message: 'Resume Verification complete', developer: savedDeveloper });
         } else {

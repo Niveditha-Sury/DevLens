@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.idea/
+.vscode/
+.DS_Store
+*.log
+mongodb-memory-server/
+mongod*.exe
